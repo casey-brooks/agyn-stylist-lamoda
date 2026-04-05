@@ -1,0 +1,71 @@
+name: test
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
+        with:
+          version: v1.34.3
+
+      - name: Install k3d
+        run: |
+          curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
+          k3d version
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.6.6
+          terraform_wrapper: false
+
+      - name: Clone bootstrap repo
+        run: gh repo clone agynio/bootstrap /tmp/bootstrap
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Bootstrap Agyn platform
+        working-directory: /tmp/bootstrap
+        run: ./apply.sh -y
+
+      - name: Verify platform health
+        working-directory: /tmp/bootstrap
+        run: ./.github/scripts/verify_platform_health.sh
+
+      - name: Extract API token
+        id: token
+        working-directory: /tmp/bootstrap
+        run: |
+          token=$(terraform -chdir=stacks/platform output -raw cluster_admin_api_token)
+          echo "::add-mask::${token}"
+          echo "api_token=${token}" >> "$GITHUB_OUTPUT"
+
+      - name: Terraform init
+        run: terraform init
+
+      - name: Terraform apply
+        run: terraform apply -input=false -auto-approve
+        env:
+          AGYN_API_TOKEN: ${{ steps.token.outputs.api_token }}
+
+      - name: Verify agent resource
+        run: |
+          agent_id=$(terraform output -raw agent_id)
+          echo "Agent created with ID: ${agent_id}"
+          test -n "${agent_id}"
+
+      - name: Verify MCP resource
+        run: |
+          mcp_id=$(terraform output -raw mcp_id)
+          echo "MCP created with ID: ${mcp_id}"
+          test -n "${mcp_id}"
