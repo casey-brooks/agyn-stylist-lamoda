@@ -68,6 +68,9 @@ jobs:
           TF_VAR_organization_id: ${{ steps.org.outputs.org_id }}
           # Placeholder — LLM provider is created but never invoked during CI
           TF_VAR_llm_provider_token: fake-token-for-ci
+          # Placeholders — MCP pod is not started during CI
+          TF_VAR_ghcr_username: ci-placeholder
+          TF_VAR_ghcr_token: ci-placeholder-token
 
       - name: Verify agent resource
         run: |

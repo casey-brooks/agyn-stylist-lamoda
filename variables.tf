@@ -26,3 +26,14 @@ variable "model_name" {
   type        = string
   default     = "gpt-4.1"
 }
+
+variable "ghcr_username" {
+  description = "GHCR username for pulling private MCP images"
+  type        = string
+}
+
+variable "ghcr_token" {
+  description = "GHCR personal access token"
+  type        = string
+  sensitive   = true
+}

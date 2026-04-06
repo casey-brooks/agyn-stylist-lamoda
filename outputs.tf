@@ -17,3 +17,8 @@ output "model_id" {
   description = "ID of the created model"
   value       = agyn_model.gpt4.id
 }
+
+output "image_pull_secret_id" {
+  description = "ID of the GHCR image pull secret"
+  value       = agyn_image_pull_secret.ghcr.id
+}

@@ -120,3 +120,15 @@ resource "agyn_mcp" "stylist_lamoda" {
   image   = "ghcr.io/hautechai/stylist-mcp-lamoda:v1.0.0"
   command = "/entrypoint.sh"
 }
+
+resource "agyn_image_pull_secret" "ghcr" {
+  registry    = "ghcr.io"
+  username    = var.ghcr_username
+  password    = var.ghcr_token
+  description = "GHCR pull secret for Lamoda stylist MCP"
+}
+
+resource "agyn_image_pull_secret_attachment" "mcp_ghcr" {
+  image_pull_secret_id = agyn_image_pull_secret.ghcr.id
+  mcp_id               = agyn_mcp.stylist_lamoda.id
+}
