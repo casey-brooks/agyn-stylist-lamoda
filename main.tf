@@ -1,7 +1,8 @@
 terraform {
   required_providers {
     agyn = {
-      source = "agynio/agyn"
+      source  = "agynio/agyn"
+      version = "~> 0.6.2"
     }
   }
 }
@@ -10,11 +11,30 @@ provider "agyn" {
   api_url = var.api_url
 }
 
+resource "agyn_organization" "stylist" {
+  name = var.organization_name
+}
+
+resource "agyn_llm_provider" "openai" {
+  organization_id = agyn_organization.stylist.id
+  endpoint        = var.llm_provider_endpoint
+  auth_method     = "bearer"
+  token           = var.llm_provider_token
+}
+
+resource "agyn_model" "gpt4" {
+  organization_id = agyn_organization.stylist.id
+  name            = var.model_name
+  llm_provider_id = agyn_llm_provider.openai.id
+  remote_name     = var.model_name
+}
+
 resource "agyn_agent" "stylist_lamoda" {
-  name  = "stylist-lamoda"
-  role  = "stylist"
-  model = var.model
-  image = "ghcr.io/agynio/devcontainer:latest"
+  organization_id = agyn_organization.stylist.id
+  name            = "stylist-lamoda"
+  role            = "stylist"
+  model           = agyn_model.gpt4.id
+  image           = "ghcr.io/agynio/devcontainer:latest"
 
   configuration = jsonencode({
     system_prompt = <<-PROMPT
@@ -99,6 +119,8 @@ PROMPT
 
 resource "agyn_mcp" "stylist_lamoda" {
   agent_id = agyn_agent.stylist_lamoda.id
-  image    = "ghcr.io/hautechai/stylist-mcp-lamoda:v1.0.0"
-  command  = "/entrypoint.sh"
+  # Underscores required by backend naming rules
+  name    = "stylist_mcp_lamoda"
+  image   = "ghcr.io/hautechai/stylist-mcp-lamoda:v1.0.0"
+  command = "/entrypoint.sh"
 }

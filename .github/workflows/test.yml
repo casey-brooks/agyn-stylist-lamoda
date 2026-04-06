@@ -6,8 +6,11 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Private repos get 2 CPU / 8 GB on ubuntu-latest, insufficient for full
+    # Agyn cluster bootstrap (k3d + Istio + ArgoCD + platform services).
+    # The 8-core runner provides 8 CPU / 32 GB matching the public bootstrap CI.
+    runs-on: ubuntu-latest-8-core
+    timeout-minutes: 45 # Matches agynio/bootstrap CI timeout
     steps:
       - uses: actions/checkout@v4
 
@@ -55,15 +58,21 @@ jobs:
         run: terraform apply -input=false -auto-approve
         env:
           AGYN_API_TOKEN: ${{ steps.token.outputs.api_token }}
+          # Placeholder — LLM provider is created but never invoked during CI
+          TF_VAR_llm_provider_token: fake-token-for-ci
 
       - name: Verify agent resource
         run: |
           agent_id=$(terraform output -raw agent_id)
           echo "Agent created with ID: ${agent_id}"
           test -n "${agent_id}"
+        env:
+          AGYN_API_TOKEN: ${{ steps.token.outputs.api_token }}
 
       - name: Verify MCP resource
         run: |
           mcp_id=$(terraform output -raw mcp_id)
           echo "MCP created with ID: ${mcp_id}"
           test -n "${mcp_id}"
+        env:
+          AGYN_API_TOKEN: ${{ steps.token.outputs.api_token }}
