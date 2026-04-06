@@ -11,26 +11,22 @@ provider "agyn" {
   api_url = var.api_url
 }
 
-resource "agyn_organization" "stylist" {
-  name = var.organization_name
-}
-
 resource "agyn_llm_provider" "openai" {
-  organization_id = agyn_organization.stylist.id
+  organization_id = var.organization_id
   endpoint        = var.llm_provider_endpoint
   auth_method     = "bearer"
   token           = var.llm_provider_token
 }
 
 resource "agyn_model" "gpt4" {
-  organization_id = agyn_organization.stylist.id
+  organization_id = var.organization_id
   name            = var.model_name
   llm_provider_id = agyn_llm_provider.openai.id
   remote_name     = var.model_name
 }
 
 resource "agyn_agent" "stylist_lamoda" {
-  organization_id = agyn_organization.stylist.id
+  organization_id = var.organization_id
   name            = "stylist-lamoda"
   role            = "stylist"
   model           = agyn_model.gpt4.id

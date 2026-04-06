@@ -8,11 +8,6 @@ output "mcp_id" {
   value       = agyn_mcp.stylist_lamoda.id
 }
 
-output "organization_id" {
-  description = "ID of the created organization"
-  value       = agyn_organization.stylist.id
-}
-
 output "llm_provider_id" {
   description = "ID of the created LLM provider"
   value       = agyn_llm_provider.openai.id

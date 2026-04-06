@@ -51,6 +51,13 @@ jobs:
           echo "::add-mask::${token}"
           echo "api_token=${token}" >> "$GITHUB_OUTPUT"
 
+      - name: Extract organization ID
+        id: org
+        working-directory: /tmp/bootstrap
+        run: |
+          org_id=$(terraform -chdir=stacks/apps output -raw bootstrap_organization_id)
+          echo "org_id=${org_id}" >> "$GITHUB_OUTPUT"
+
       - name: Terraform init
         run: terraform init
 
@@ -58,6 +65,7 @@ jobs:
         run: terraform apply -input=false -auto-approve
         env:
           AGYN_API_TOKEN: ${{ steps.token.outputs.api_token }}
+          TF_VAR_organization_id: ${{ steps.org.outputs.org_id }}
           # Placeholder — LLM provider is created but never invoked during CI
           TF_VAR_llm_provider_token: fake-token-for-ci
 

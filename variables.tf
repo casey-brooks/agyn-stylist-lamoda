@@ -4,10 +4,9 @@ variable "api_url" {
   default     = "https://gateway.agyn.dev:2496"
 }
 
-variable "organization_name" {
-  description = "Name of the Agyn organization"
+variable "organization_id" {
+  description = "ID of the Agyn organization"
   type        = string
-  default     = "Stylist"
 }
 
 variable "llm_provider_endpoint" {
